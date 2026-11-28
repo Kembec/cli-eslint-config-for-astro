@@ -10,17 +10,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
-      - uses: pnpm/action-setup@v3
+      # Install runs on Bun. The CLI has no build step and gives the same --help and --version on node and Bun.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          version: 8
+          bun-version: "1.4.4"
+      # Publishing stays on npm: it needs the npm registry and its token.
       - name: Setup Node
         uses: actions/setup-node@v3
         with:
           node-version: '20'
-          cache: 'pnpm'
-          registry-url: 'https://registry.npmjs.org/' 
+          registry-url: 'https://registry.npmjs.org/'
       - name: Install dependencies
-        run: pnpm install
+        run: bun install --frozen-lockfile
       - uses: JS-DevTools/npm-publish@v1
         with:
           token: ${{ secrets.TOKEN_NPM }}
